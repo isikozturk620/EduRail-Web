@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduRail · Two-player race</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff7ff;color:#192e54;font:16px system-ui;text-align:center}
+header,footer{display:flex;align-items:center;justify-content:space-between;width:min(1040px,96vw);margin:10px auto;gap:10px;flex-wrap:wrap}
+strong{font-size:23px}b{color:#1462ac}b:last-child{color:#af391e}
+main{background:linear-gradient(#b9e9ff,#fff5cf);width:min(1040px,96vw);margin:auto;border-radius:18px;overflow:hidden;position:relative;box-shadow:0 8px 28px #18365c22}
+#screen{width:1040px;height:680px;transform-origin:top left;position:absolute;top:0;left:0}
+section{position:absolute;inset:0;display:grid;place-content:center;padding:14px}section[hidden]{display:none}
+h1{font-size:clamp(28px,7vw,78px);margin:0;letter-spacing:-.05em}button{cursor:pointer;background:#096858;border:0;border-radius:24px;color:white;padding:13px 25px;font:bold 17px system-ui}
+footer,a{color:#405978;font-size:14px}
+</style>
+<header><strong>EduRail</strong><b>P1 · W A S D + Space</b><b>P2 · Arrow keys + Enter</b></header>
+<main><div id="screen"></div><section><div><h1>EduRail</h1><p id="msg">Two players · One keyboard · Four stations</p><button>Play together</button></div></section></main>
+<footer><a href="https://cheerpj.com/">Built with CheerpJ</a><a href="">Restart game</a></footer>
+<script>
+const host=document.querySelector('#screen'),box=document.querySelector('main'),cover=document.querySelector('section'),btn=document.querySelector('button'),msg=document.querySelector('#msg');
+function resize(){
+ const scale=Math.min(1,innerWidth*.96/1040,Math.max(340,innerHeight-105)/680);
+ box.style.width=1040*scale+'px';box.style.height=680*scale+'px';
+ host.style.transform='scale('+scale+')';
+}
+resize();window.addEventListener('resize',resize);
+btn.onclick=async()=>{
+ btn.hidden=true;msg.textContent='Loading the game… The first visit may take a moment.';
+ try{
+ await new Promise((ok,fail)=>{
+ const s=document.createElement('script');s.src='https://cjrtnc.leaningtech.com/5.1/loader.js';s.onload=ok;s.onerror=fail;document.head.appendChild(s);
+ });
+ await cheerpjInit({version:17});
+ cheerpjCreateDisplay(1040,680,host);
+ cover.hidden=true;
+ const path=new URL('EduRail.jar',location.href).pathname;
+ const result=await cheerpjRunJar('/app'+path);
+ if(result)throw Error('Java exit '+result);
+ msg.textContent='Thanks for playing!';
+ }catch(e){console.error(e);msg.textContent='Could not load EduRail. Check your connection and the EduRail.jar file.';}
+ host.hidden=true;cover.hidden=false;btn.hidden=false;btn.textContent='Reload';btn.onclick=()=>location.reload();
+};
+</script>
+</html>
